@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Keap to GoHighLevel Migration Service</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+:root{
+  --bg:#07090f;--bg2:#0d1017;--bg3:#141822;
+  --white:#ffffff;--off:#e8eaf2;
+  --muted:#6b7280;--muted2:#9ca3af;
+  --gold:#d4a843;--gold2:#f0c96a;--gold-dim:rgba(212,168,67,.12);
+  --green:#10b981;--green-dim:rgba(16,185,129,.1);
+  --red:#f43f5e;--red-dim:rgba(244,63,94,.1);
+  --blue:#3b82f6;--blue-dim:rgba(59,130,246,.1);
+  --purple:#8b5cf6;--purple-dim:rgba(139,92,246,.1);
+  --amber:#f59e0b;--amber-dim:rgba(245,158,11,.1);
+  --border:rgba(255,255,255,.07);
+  --border2:rgba(255,255,255,.12);
+  --r:14px;--r2:20px;
+}
+body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--white);line-height:1.6;overflow-x:hidden}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:16px 48px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(7,9,15,.85);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border)}
+.nav-logo{font-size:15px;font-weight:700;color:var(--gold);letter-spacing:.02em}
+.nav-links{display:flex;gap:32px}
+.nav-links a{font-size:13px;color:var(--muted2);text-decoration:none;
+  transition:color .2s;letter-spacing:.02em}
+.nav-links a:hover{color:var(--white)}
+.nav-cta{background:var(--gold);color:var(--bg);padding:9px 22px;
+  border-radius:8px;font-size:13px;font-weight:600;text-decoration:none;
+  transition:all .2s;letter-spacing:.01em}
+.nav-cta:hover{background:var(--gold2);transform:translateY(-1px)}
+
+/* ── HERO ── */
+.hero{min-height:100vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;
+  padding:120px 48px 80px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 90% 70% at 50% -10%,rgba(212,168,67,.14) 0%,transparent 60%),
+  radial-gradient(ellipse 60% 50% at 10% 80%,rgba(59,130,246,.07) 0%,transparent 50%),
+  radial-gradient(ellipse 60% 50% at 90% 70%,rgba(139,92,246,.06) 0%,transparent 50%);
+  pointer-events:none}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;
+  padding:6px 16px;border:1px solid rgba(212,168,67,.3);
+  border-radius:99px;font-size:12px;color:var(--gold);
+  font-family:'JetBrains Mono',monospace;letter-spacing:.06em;
+  margin-bottom:32px;background:var(--gold-dim)}
+.hero-badge .dot{width:6px;height:6px;background:var(--green);
+  border-radius:50%;animation:blink 2s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.hero h1{font-family:'Libre Baskerville',serif;
+  font-size:clamp(44px,7vw,88px);font-weight:700;
+  line-height:1.02;letter-spacing:-.03em;margin-bottom:24px}
+.hero h1 span{color:var(--gold);font-style:italic}
+.hero-sub{font-size:clamp(16px,2vw,19px);color:var(--muted2);
+  max-width:600px;line-height:1.7;margin-bottom:48px;font-weight:300}
+.hero-actions{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-bottom:72px}
+.btn-primary{background:var(--gold);color:var(--bg);padding:14px 32px;
+  border-radius:10px;font-size:15px;font-weight:600;text-decoration:none;
+  transition:all .2s;display:inline-flex;align-items:center;gap:8px}
+.btn-primary:hover{background:var(--gold2);transform:translateY(-2px);
+  box-shadow:0 12px 40px rgba(212,168,67,.25)}
+.btn-ghost{border:1px solid var(--border2);color:var(--off);
+  padding:14px 32px;border-radius:10px;font-size:15px;
+  text-decoration:none;transition:all .2s;display:inline-flex;align-items:center;gap:8px}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold);transform:translateY(-2px)}
+.hero-stats{display:flex;gap:48px;flex-wrap:wrap;justify-content:center}
+.hstat{text-align:center}
+.hstat-num{font-family:'Libre Baskerville',serif;font-size:36px;
+  font-weight:700;color:var(--gold);line-height:1}
+.hstat-label{font-size:12px;color:var(--muted);margin-top:6px;
+  font-family:'JetBrains Mono',monospace;letter-spacing:.06em;text-transform:uppercase}
+
+/* ── SECTIONS ── */
+section{padding:96px 48px}
+.container{max-width:1120px;margin:0 auto}
+.section-eyebrow{font-family:'JetBrains Mono',monospace;font-size:11px;
+  letter-spacing:.2em;text-transform:uppercase;color:var(--gold);
+  margin-bottom:16px;display:flex;align-items:center;gap:12px}
+.section-eyebrow::before{content:'';width:24px;height:1px;background:var(--gold)}
+h2.section-title{font-family:'Libre Baskerville',serif;
+  font-size:clamp(32px,4vw,52px);font-weight:700;
+  letter-spacing:-.02em;line-height:1.1;margin-bottom:20px}
+.section-lead{font-size:17px;color:var(--muted2);max-width:640px;
+  line-height:1.75;font-weight:300;margin-bottom:56px}
+
+/* ── PROBLEM ── */
+.problem{background:var(--bg2);border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border)}
+.problem-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.problem-card{padding:28px;background:var(--bg3);border:1px solid var(--border);
+  border-radius:var(--r);position:relative;overflow:hidden}
+.problem-card::before{content:'';position:absolute;top:0;left:0;right:0;
+  height:2px;background:var(--red)}
+.problem-label{font-size:11px;color:var(--red);font-family:'JetBrains Mono',monospace;
+  letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px}
+.problem-title{font-size:16px;font-weight:600;margin-bottom:8px}
+.problem-body{font-size:13.5px;color:var(--muted2);line-height:1.65}
+.problem-card.solution::before{background:var(--green)}
+.problem-card.solution .problem-label{color:var(--green)}
+
+/* ── PRICING ── */
+.pricing-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:48px}
+.price-card{padding:32px 28px;background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--r2);display:flex;flex-direction:column;gap:0;
+  transition:border-color .2s,transform .2s;position:relative}
+.price-card:hover{border-color:var(--border2);transform:translateY(-4px)}
+.price-card.featured{border-color:var(--gold);background:linear-gradient(160deg,rgba(212,168,67,.08) 0%,var(--bg2) 60%)}
+.price-card.featured::before{content:'MOST POPULAR';position:absolute;top:-1px;
+  left:50%;transform:translateX(-50%);background:var(--gold);color:var(--bg);
+  font-size:9px;font-weight:700;letter-spacing:.14em;padding:4px 14px;
+  border-radius:0 0 8px 8px;font-family:'JetBrains Mono',monospace}
+.price-tier{font-family:'JetBrains Mono',monospace;font-size:10px;
+  color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin-bottom:12px}
+.price-name{font-family:'Libre Baskerville',serif;font-size:22px;
+  font-weight:700;margin-bottom:4px}
+.price-db{font-size:12px;color:var(--muted2);margin-bottom:24px;
+  font-family:'JetBrains Mono',monospace}
+.price-amount{font-family:'Libre Baskerville',serif;font-size:42px;
+  font-weight:700;color:var(--gold);line-height:1;margin-bottom:6px}
+.price-amount sup{font-size:22px;vertical-align:top;margin-top:6px}
+.price-note{font-size:12px;color:var(--muted);margin-bottom:28px}
+.price-divider{height:1px;background:var(--border);margin-bottom:24px}
+.price-features{list-style:none;display:flex;flex-direction:column;gap:10px;flex:1}
+.price-features li{font-size:13px;color:var(--muted2);display:flex;gap:10px;align-items:flex-start;line-height:1.5}
+.price-features li::before{content:'✓';color:var(--green);font-size:12px;flex-shrink:0;margin-top:1px}
+.price-features li.no::before{content:'—';color:var(--muted);font-size:12px}
+.price-features li.no{color:var(--muted)}
+.price-cta{margin-top:28px;display:block;text-align:center;padding:11px;
+  border-radius:8px;font-size:13px;font-weight:600;text-decoration:none;
+  transition:all .2s;border:1px solid var(--border2);color:var(--white)}
+.price-cta:hover{background:var(--white);color:var(--bg)}
+.price-card.featured .price-cta{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+.price-card.featured .price-cta:hover{background:var(--gold2)}
+
+/* ── ADD-ONS ── */
+.addons-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.addon-card{padding:22px 24px;background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--r);display:flex;justify-content:space-between;align-items:center;
+  gap:16px;transition:border-color .2s}
+.addon-card:hover{border-color:var(--border2)}
+.addon-name{font-size:14px;font-weight:500}
+.addon-desc{font-size:12px;color:var(--muted);margin-top:3px}
+.addon-price{font-family:'Libre Baskerville',serif;font-size:18px;
+  color:var(--gold);font-weight:700;white-space:nowrap}
+
+/* ── PROCESS ── */
+.process{background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.process-steps{display:flex;flex-direction:column;gap:0;position:relative}
+.process-steps::before{content:'';position:absolute;left:27px;top:56px;
+  bottom:56px;width:1px;background:linear-gradient(to bottom,var(--gold),var(--border),transparent)}
+.process-step{display:grid;grid-template-columns:56px 1fr;gap:32px;
+  padding:40px 0;border-bottom:1px solid var(--border)}
+.process-step:last-child{border-bottom:none}
+.step-num{width:56px;height:56px;background:var(--gold-dim);border:1px solid rgba(212,168,67,.3);
+  border-radius:12px;display:flex;align-items:center;justify-content:center;
+  font-family:'Libre Baskerville',serif;font-size:20px;font-weight:700;
+  color:var(--gold);flex-shrink:0;position:relative;z-index:1}
+.step-content{}
+.step-head{display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:12px;flex-wrap:wrap;gap:12px}
+.step-title{font-size:19px;font-weight:600}
+.step-meta{display:flex;gap:10px}
+.step-tag{padding:4px 12px;border-radius:6px;font-size:11px;
+  font-family:'JetBrains Mono',monospace;letter-spacing:.04em}
+.tag-time{background:var(--blue-dim);color:var(--blue)}
+.tag-client{background:var(--amber-dim);color:var(--amber)}
+.tag-yours{background:var(--green-dim);color:var(--green)}
+.step-body{font-size:14px;color:var(--muted2);line-height:1.75;margin-bottom:16px}
+.step-items{display:flex;flex-wrap:wrap;gap:8px}
+.step-item{padding:5px 12px;background:var(--bg3);border:1px solid var(--border);
+  border-radius:6px;font-size:12px;font-family:'JetBrains Mono',monospace;
+  color:var(--muted2)}
+.step-output{margin-top:16px;padding:14px 16px;background:var(--gold-dim);
+  border-left:2px solid var(--gold);border-radius:0 8px 8px 0}
+.step-output-label{font-size:10px;color:var(--gold);font-family:'JetBrains Mono',monospace;
+  letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px}
+.step-output-text{font-size:13px;color:rgba(255,255,255,.75)}
+
+/* ── DIFFERENTIATORS ── */
+.diff-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.diff-card{padding:32px 28px;background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--r2);transition:border-color .2s,transform .2s}
+.diff-card:hover{border-color:var(--border2);transform:translateY(-3px)}
+.diff-icon{font-size:32px;margin-bottom:16px}
+.diff-title{font-size:17px;font-weight:600;margin-bottom:10px}
+.diff-body{font-size:13.5px;color:var(--muted2);line-height:1.7}
+
+/* ── CALCULATOR ── */
+.calc-wrap{background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--r2);padding:48px;max-width:760px;margin:0 auto}
+.calc-title{font-family:'Libre Baskerville',serif;font-size:28px;
+  font-weight:700;margin-bottom:8px}
+.calc-sub{font-size:14px;color:var(--muted2);margin-bottom:40px}
+.calc-field{margin-bottom:28px}
+.calc-label{font-size:13px;font-weight:500;margin-bottom:10px;
+  display:flex;justify-content:space-between;align-items:center}
+.calc-label span{font-family:'JetBrains Mono',monospace;font-size:12px;
+  color:var(--gold)}
+input[type=range]{width:100%;-webkit-appearance:none;height:4px;
+  background:var(--border2);border-radius:99px;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;
+  width:20px;height:20px;background:var(--gold);border-radius:50%;cursor:pointer;
+  transition:transform .2s}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.2)}
+.calc-checks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
+.calc-check{display:flex;align-items:center;gap:10px;cursor:pointer;
+  padding:12px 14px;border:1px solid var(--border);border-radius:8px;
+  transition:all .2s;user-select:none}
+.calc-check:hover{border-color:var(--border2)}
+.calc-check.active{border-color:var(--gold);background:var(--gold-dim)}
+.calc-check input{display:none}
+.calc-check-box{width:16px;height:16px;border:1.5px solid var(--border2);
+  border-radius:4px;flex-shrink:0;display:flex;align-items:center;
+  justify-content:center;transition:all .2s}
+.calc-check.active .calc-check-box{background:var(--gold);border-color:var(--gold)}
+.calc-check.active .calc-check-box::after{content:'✓';font-size:10px;color:var(--bg);font-weight:700}
+.calc-check-text{font-size:13px;color:var(--muted2)}
+.calc-check.active .calc-check-text{color:var(--white)}
+.calc-result{margin-top:36px;padding:28px 32px;
+  background:linear-gradient(135deg,rgba(212,168,67,.1) 0%,rgba(212,168,67,.03) 100%);
+  border:1px solid rgba(212,168,67,.3);border-radius:var(--r);
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px}
+.calc-result-label{font-size:13px;color:var(--muted2);margin-bottom:8px;
+  font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.08em}
+.calc-result-price{font-family:'Libre Baskerville',serif;font-size:52px;
+  font-weight:700;color:var(--gold);line-height:1}
+.calc-result-details{font-size:13px;color:var(--muted2);line-height:1.8}
+.calc-result-details strong{color:var(--white)}
+.calc-cta-wrap{margin-top:24px;text-align:center}
+
+/* ── INTAKE FORM ── */
+.form-section{background:var(--bg2);border-top:1px solid var(--border)}
+.form-wrap{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:start}
+.form-left h2{font-family:'Libre Baskerville',serif;font-size:38px;
+  font-weight:700;letter-spacing:-.02em;line-height:1.1;margin-bottom:20px}
+.form-left p{font-size:15px;color:var(--muted2);line-height:1.75;margin-bottom:32px}
+.form-promise{display:flex;flex-direction:column;gap:12px}
+.promise-item{display:flex;align-items:center;gap:12px;
+  font-size:13.5px;color:var(--muted2)}
+.promise-item::before{content:'✓';width:20px;height:20px;background:var(--green-dim);
+  color:var(--green);border-radius:4px;display:flex;align-items:center;
+  justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.intake-form{display:flex;flex-direction:column;gap:20px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-group{display:flex;flex-direction:column;gap:8px}
+.form-group label{font-size:13px;font-weight:500;color:var(--off)}
+.form-group input,.form-group select,.form-group textarea{
+  padding:12px 16px;background:var(--bg3);border:1px solid var(--border);
+  border-radius:8px;color:var(--white);font-family:'Sora',sans-serif;
+  font-size:14px;outline:none;transition:border-color .2s;width:100%}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{
+  border-color:var(--gold)}
+.form-group select option{background:var(--bg3)}
+.form-group textarea{resize:vertical;min-height:100px;line-height:1.6}
+.form-note{font-size:12px;color:var(--muted)}
+.form-submit{background:var(--gold);color:var(--bg);padding:15px;
+  border:none;border-radius:10px;font-size:15px;font-weight:700;
+  cursor:pointer;transition:all .2s;font-family:'Sora',sans-serif;
+  letter-spacing:.01em}
+.form-submit:hover{background:var(--gold2);transform:translateY(-1px)}
+
+/* ── SOP SECTION ── */
+.sop-section{border-top:1px solid var(--border)}
+.sop-tabs{display:flex;gap:4px;margin-bottom:40px;
+  background:var(--bg2);padding:6px;border-radius:12px;
+  border:1px solid var(--border);width:fit-content}
+.sop-tab{padding:10px 22px;border-radius:8px;font-size:13px;
+  font-weight:500;cursor:pointer;transition:all .2s;color:var(--muted2);
+  border:none;background:transparent;font-family:'Sora',sans-serif}
+.sop-tab.active{background:var(--white);color:var(--bg)}
+.sop-content{display:none}
+.sop-content.active{display:block}
+.sop-table{width:100%;border-collapse:separate;border-spacing:0;
+  border-radius:var(--r);overflow:hidden;border:1px solid var(--border)}
+.sop-table thead tr{background:var(--bg2)}
+.sop-table thead th{padding:14px 20px;text-align:left;
+  font-family:'JetBrains Mono',monospace;font-size:10px;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
+  border-bottom:1px solid var(--border)}
+.sop-table tbody tr{border-bottom:1px solid var(--border);transition:background .15s}
+.sop-table tbody tr:last-child{border-bottom:none}
+.sop-table tbody tr:hover{background:rgba(255,255,255,.025)}
+.sop-table tbody tr:nth-child(even){background:rgba(255,255,255,.015)}
+.sop-table td{padding:16px 20px;font-size:13.5px;color:rgba(255,255,255,.75);vertical-align:middle}
+.sop-table td:first-child{font-weight:500;color:var(--white)}
+.sop-table code{font-family:'JetBrains Mono',monospace;font-size:12px;
+  background:rgba(255,255,255,.07);padding:2px 7px;border-radius:4px;color:var(--blue)}
+.script-list{display:flex;flex-direction:column;gap:10px}
+.script-item{display:grid;grid-template-columns:220px 1fr auto;gap:20px;
+  align-items:center;padding:16px 20px;background:var(--bg2);
+  border:1px solid var(--border);border-radius:10px;transition:border-color .2s}
+.script-item:hover{border-color:var(--border2)}
+.script-name{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--blue)}
+.script-desc{font-size:13px;color:var(--muted2)}
+.script-phase{padding:3px 10px;border-radius:4px;font-size:10px;
+  font-family:'JetBrains Mono',monospace;letter-spacing:.06em;white-space:nowrap}
+.ph1{background:var(--green-dim);color:var(--green)}
+.ph2{background:var(--blue-dim);color:var(--blue)}
+.ph3{background:var(--purple-dim);color:var(--purple)}
+.ph4{background:var(--amber-dim);color:var(--amber)}
+
+/* ── FOOTER ── */
+footer{padding:64px 48px;background:var(--bg2);
+  border-top:1px solid var(--border);text-align:center}
+footer p{font-size:14px;color:var(--muted);line-height:1.8}
+footer strong{color:var(--gold)}
+.footer-logo{font-family:'Libre Baskerville',serif;font-size:24px;
+  font-weight:700;color:var(--gold);margin-bottom:12px}
+
+/* ── UTILITIES ── */
+.tag{display:inline-flex;padding:4px 12px;border-radius:6px;
+  font-size:11px;font-family:'JetBrains Mono',monospace;letter-spacing:.04em}
+.tag-green{background:var(--green-dim);color:var(--green)}
+.tag-red{background:var(--red-dim);color:var(--red)}
+.tag-gold{background:var(--gold-dim);color:var(--gold)}
+.divider{height:1px;background:var(--border);margin:48px 0}
+
+@media(max-width:900px){
+  nav{padding:14px 24px}
+  .nav-links{display:none}
+  section{padding:64px 24px}
+  .hero{padding:100px 24px 64px}
+  .pricing-grid{grid-template-columns:1fr 1fr}
+  .addons-grid{grid-template-columns:1fr}
+  .diff-grid{grid-template-columns:1fr}
+  .problem-grid{grid-template-columns:1fr}
+  .form-wrap{grid-template-columns:1fr}
+  .form-row{grid-template-columns:1fr}
+  .calc-wrap{padding:32px 24px}
+  .hero-stats{gap:28px}
+  .process-steps::before{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Migration.Pro</div>
+  <div class="nav-links">
+    <a href="#pricing">Pricing</a>
+    <a href="#process">Process</a>
+    <a href="#calculator">Calculator</a>
+    <a href="#sop">Toolkit</a>
+    <a href="#intake">Get Started</a>
+  </div>
+  <a href="#intake" class="nav-cta">Start Your Migration</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge"><span class="dot"></span> Purpose-built for Keap accounts</div>
+  <h1>Move from Keap to<br><span>GoHighLevel</span><br>without losing anything.</h1>
+  <p class="hero-sub">A done-for-you migration service built by someone who has migrated databases with 73,000+ transactions, decoded Keap's internal field IDs, and rebuilt custom billing systems from scratch.</p>
+  <div class="hero-actions">
+    <a href="#calculator" class="btn-primary">Get an instant quote →</a>
+    <a href="#process" class="btn-ghost">See how it works</a>
+  </div>
+  <div class="hero-stats">
+    <div class="hstat"><div class="hstat-num">20k+</div><div class="hstat-label">Contacts migrated</div></div>
+    <div class="hstat"><div class="hstat-num">73k+</div><div class="hstat-label">Transactions transferred</div></div>
+    <div class="hstat"><div class="hstat-num">8</div><div class="hstat-label">Custom scripts built</div></div>
+    <div class="hstat"><div class="hstat-num">100%</div><div class="hstat-label">Data integrity</div></div>
+  </div>
+</section>
+
+<!-- PROBLEM / SOLUTION -->
+<section class="problem" id="why">
+  <div class="container">
+    <div class="section-eyebrow">Why most migrations fail</div>
+    <h2 class="section-title">The problems we have already solved for you</h2>
+    <p class="section-lead">Every Keap to GHL migration hits the same walls. We have already hit them, documented them, and built tools to get past them.</p>
+    <div class="problem-grid">
+      <div class="problem-card">
+        <div class="problem-label">❌ Problem</div>
+        <div class="problem-title">GHL's Orders API is read-only</div>
+        <div class="problem-body">You cannot create historical orders via API. Most agencies discover this mid-migration and give up on financial history entirely.</div>
+      </div>
+      <div class="problem-card solution">
+        <div class="problem-label">✓ Our solution</div>
+        <div class="problem-title">Native CSV import with custom formatting</div>
+        <div class="problem-body">We format orders to GHL's exact CSV spec, handle multi-line items, clean phone formats, and import the full history via the UI importer.</div>
+      </div>
+      <div class="problem-card">
+        <div class="problem-label">❌ Problem</div>
+        <div class="problem-title">Keap stores custom fields as numbers</div>
+        <div class="problem-body">A field called "Last Course Attended" is stored as "Field ID 33". Without decoding these, custom data arrives blank in GHL.</div>
+      </div>
+      <div class="problem-card solution">
+        <div class="problem-label">✓ Our solution</div>
+        <div class="problem-title">Custom field ID decoder and populator</div>
+        <div class="problem-body">We built a script that decodes every Keap field ID, maps it to the correct GHL field, and updates all contacts automatically.</div>
+      </div>
+      <div class="problem-card">
+        <div class="problem-label">❌ Problem</div>
+        <div class="problem-title">Country and phone format mismatches crash imports</div>
+        <div class="problem-body">GHL rejects contacts with invalid country codes, malformed phone numbers, or missing emails — sometimes thousands at once.</div>
+      </div>
+      <div class="problem-card solution">
+        <div class="problem-label">✓ Our solution</div>
+        <div class="problem-title">Multi-pass cleaning with auto-retry</div>
+        <div class="problem-body">Our fix-and-retry script normalizes country codes to ISO standard, cleans phone formats, and re-imports all rejected contacts automatically.</div>
+      </div>
+      <div class="problem-card">
+        <div class="problem-label">❌ Problem</div>
+        <div class="problem-title">No Keap invoice API endpoint</div>
+        <div class="problem-body">Keap's API does not expose invoices for most account types. This is undocumented and only discovered when you try to pull the data.</div>
+      </div>
+      <div class="problem-card solution">
+        <div class="problem-label">✓ Our solution</div>
+        <div class="problem-title">Order and transaction coverage</div>
+        <div class="problem-body">We import full order history and 24,000+ transaction records which together provide a complete financial picture without needing invoices.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="container">
+    <div class="section-eyebrow">Transparent pricing</div>
+    <h2 class="section-title">One fixed price.<br>No surprises.</h2>
+    <p class="section-lead">Priced by database size so you know exactly what you are paying before we start.</p>
+
+    <div class="pricing-grid">
+      <div class="price-card">
+        <div class="price-tier">Tier 1</div>
+        <div class="price-name">Starter</div>
+        <div class="price-db">Up to 5,000 contacts</div>
+        <div class="price-amount"><sup>$</sup>997</div>
+        <div class="price-note">One-time fee</div>
+        <div class="price-divider"></div>
+        <ul class="price-features">
+          <li>Contact import with tags</li>
+          <li>Up to 5 custom fields</li>
+          <li>Products import</li>
+          <li>Orders and transactions (2 years)</li>
+          <li>Basic data cleanup</li>
+          <li>Progress report</li>
+          <li>30 day email support</li>
+          <li class="no">Full financial history</li>
+          <li class="no">Custom field population</li>
+          <li class="no">PayPal subscriber audit</li>
+        </ul>
+        <a href="#intake" class="price-cta">Get started</a>
+      </div>
+
+      <div class="price-card">
+        <div class="price-tier">Tier 2</div>
+        <div class="price-name">Standard</div>
+        <div class="price-db">5,001 to 15,000 contacts</div>
+        <div class="price-amount"><sup>$</sup>1,997</div>
+        <div class="price-note">One-time fee</div>
+        <div class="price-divider"></div>
+        <ul class="price-features">
+          <li>Everything in Starter</li>
+          <li>All custom fields mapped and populated</li>
+          <li>Full financial history (all years)</li>
+          <li>Product purchase history per contact</li>
+          <li>PayPal subscriber audit</li>
+          <li>Walkthrough guide for your team</li>
+          <li>60 day email support</li>
+          <li class="no">Complex billing systems</li>
+          <li class="no">Multi-currency handling</li>
+          <li class="no">Video walkthrough recording</li>
+        </ul>
+        <a href="#intake" class="price-cta">Get started</a>
+      </div>
+
+      <div class="price-card featured">
+        <div class="price-tier">Tier 3</div>
+        <div class="price-name">Advanced</div>
+        <div class="price-db">15,001 to 30,000 contacts</div>
+        <div class="price-amount"><sup>$</sup>2,997</div>
+        <div class="price-note">One-time fee</div>
+        <div class="price-divider"></div>
+        <ul class="price-features">
+          <li>Everything in Standard</li>
+          <li>Complex billing system migration</li>
+          <li>Multi-currency handling</li>
+          <li>Deduplication audit report</li>
+          <li>Failed import retry runs</li>
+          <li>Video walkthrough recording</li>
+          <li>Financial reconciliation report</li>
+          <li>90 day support</li>
+          <li class="no">Two Keap accounts</li>
+          <li class="no">Priority turnaround</li>
+        </ul>
+        <a href="#intake" class="price-cta">Get started</a>
+      </div>
+
+      <div class="price-card">
+        <div class="price-tier">Tier 4</div>
+        <div class="price-name">Enterprise</div>
+        <div class="price-db">30,000+ contacts or complex</div>
+        <div class="price-amount"><sup>$</sup>4,997<span style="font-size:22px">+</span></div>
+        <div class="price-note">Custom quote available</div>
+        <div class="price-divider"></div>
+        <ul class="price-features">
+          <li>Everything in Advanced</li>
+          <li>Two Keap accounts supported</li>
+          <li>Custom field ID decoding</li>
+          <li>Full financial reconciliation</li>
+          <li>Priority turnaround (5 to 7 days)</li>
+          <li>Dedicated Slack channel</li>
+          <li>GHL sub-account configuration</li>
+          <li>Post-migration QA call</li>
+          <li>120 day support</li>
+          <li>Custom SLA available</li>
+        </ul>
+        <a href="#intake" class="price-cta">Get started</a>
+      </div>
+    </div>
+
+    <div class="section-eyebrow" style="margin-top:64px;margin-bottom:24px">Add-on services</div>
+    <div class="addons-grid">
+      <div class="addon-card">
+        <div><div class="addon-name">Workflow rebuild (per workflow)</div><div class="addon-desc">Rebuild one Keap sequence as a GHL workflow with SMS and AI</div></div>
+        <div class="addon-price">$197 to $397</div>
+      </div>
+      <div class="addon-card">
+        <div><div class="addon-name">Core automations package</div><div class="addon-desc">4 to 6 priority workflows rebuilt and tested</div></div>
+        <div class="addon-price">$997</div>
+      </div>
+      <div class="addon-card">
+        <div><div class="addon-name">Full automation build</div><div class="addon-desc">All active campaigns, forms, booking pages and pipelines</div></div>
+        <div class="addon-price">$1,997</div>
+      </div>
+      <div class="addon-card">
+        <div><div class="addon-name">PayPal to Stripe transition</div><div class="addon-desc">Managed outreach to active subscribers with re-auth links</div></div>
+        <div class="addon-price">$497</div>
+      </div>
+      <div class="addon-card">
+        <div><div class="addon-name">GHL sub-account setup</div><div class="addon-desc">Full configuration before migration begins</div></div>
+        <div class="addon-price">$297</div>
+      </div>
+      <div class="addon-card">
+        <div><div class="addon-name">Monthly maintenance retainer</div><div class="addon-desc">Ongoing GHL support, updates and optimisation</div></div>
+        <div class="addon-price">$297/mo</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section class="process" id="process">
+  <div class="container">
+    <div class="section-eyebrow">How it works</div>
+    <h2 class="section-title">Six steps. Every project.<br>No exceptions.</h2>
+    <p class="section-lead">The same proven process runs on every migration. No guesswork, no surprises.</p>
+
+    <div class="process-steps">
+      <div class="process-step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <div class="step-head">
+            <div class="step-title">Intake and audit</div>
+            <div class="step-meta">
+              <div class="step-tag tag-time">30 min</div>
+              <div class="step-tag tag-client">Client provides info</div>
+            </div>
+          </div>
+          <div class="step-body">You fill out the intake form. We audit your database size, custom fields, payment processor, active subscribers, and financial history depth to confirm your tier and scope before any work begins.</div>
+          <div class="step-items">
+            <div class="step-item">Intake questionnaire</div>
+            <div class="step-item">Database size audit</div>
+            <div class="step-item">Scope confirmation</div>
+            <div class="step-item">Invoice issued</div>
+          </div>
+          <div class="step-output">
+            <div class="step-output-label">Output</div>
+            <div class="step-output-text">Confirmed scope, fixed price, project kick-off</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="process-step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <div class="step-head">
+            <div class="step-title">Data extraction and pre-migration audit</div>
+            <div class="step-meta">
+              <div class="step-tag tag-time">2 to 3 hours</div>
+              <div class="step-tag tag-yours">We handle this</div>
+            </div>
+          </div>
+          <div class="step-body">Client shares Keap API key via secure form. We extract all contacts, tags, custom fields, orders, transactions, and products. We run a full reconciliation report to understand exactly what needs to move.</div>
+          <div class="step-items">
+            <div class="step-item">keap_extractor.py</div>
+            <div class="step-item">reconcile.py</div>
+            <div class="step-item">Data overview report</div>
+          </div>
+          <div class="step-output">
+            <div class="step-output-label">Output</div>
+            <div class="step-output-text">Full data extract, financial reconciliation report sent to client</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="process-step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <div class="step-head">
+            <div class="step-title">GHL pre-configuration</div>
+            <div class="step-meta">
+              <div class="step-tag tag-time">1 hour</div>
+              <div class="step-tag tag-yours">We handle this</div>
+            </div>
+          </div>
+          <div class="step-body">We configure the GHL sub-account before a single record is imported. Currency, timezone, all custom fields created via API, folder structure organised. Client connects their payment processors.</div>
+          <div class="step-items">
+            <div class="step-item">Currency and timezone</div>
+            <div class="step-item">19+ custom fields via API</div>
+            <div class="step-item">Dropdown options configured</div>
+            <div class="step-item">Client connects Stripe and PayPal</div>
+          </div>
+          <div class="step-output">
+            <div class="step-output-label">Output</div>
+            <div class="step-output-text">GHL fully configured and ready to receive data</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="process-step">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <div class="step-head">
+            <div class="step-title">Data migration</div>
+            <div class="step-meta">
+              <div class="step-tag tag-time">4 to 8 hours</div>
+              <div class="step-tag tag-yours">We handle this</div>
+            </div>
+          </div>
+          <div class="step-body">We run eight scripts in a fixed sequence. Products first (so order history links correctly), then contacts, orders, transactions, and finally custom field population. Every failed import is automatically retried with data fixes applied.</div>
+          <div class="step-items">
+            <div class="step-item">format_products.py</div>
+            <div class="step-item">data_transformer.py</div>
+            <div class="step-item">ghl_importer.py</div>
+            <div class="step-item">fix_and_retry.py</div>
+            <div class="step-item">format_orders.py</div>
+            <div class="step-item">format_transactions.py</div>
+            <div class="step-item">populate_custom_fields.py</div>
+            <div class="step-item">populate_product_names.py</div>
+          </div>
+          <div class="step-output">
+            <div class="step-output-label">Output</div>
+            <div class="step-output-text">All data live in GHL with custom fields populated</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="process-step">
+        <div class="step-num">5</div>
+        <div class="step-content">
+          <div class="step-head">
+            <div class="step-title">QA and progress report</div>
+            <div class="step-meta">
+              <div class="step-tag tag-time">1 to 2 hours</div>
+              <div class="step-tag tag-yours">We handle this</div>
+            </div>
+          </div>
+          <div class="step-body">We spot-check 20 to 30 contacts manually, verify financial totals match the reconciliation report, and generate a branded progress report showing exactly what was moved. Client reviews and confirms before we close the project.</div>
+          <div class="step-items">
+            <div class="step-item">Manual QA check</div>
+            <div class="step-item">Financial total verification</div>
+            <div class="step-item">Progress report generated</div>
+            <div class="step-item">Walkthrough guide delivered</div>
+          </div>
+          <div class="step-output">
+            <div class="step-output-label">Output</div>
+            <div class="step-output-text">Client reviews GHL and confirms everything looks correct</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="process-step">
+        <div class="step-num">6</div>
+        <div class="step-content">
+          <div class="step-head">
+            <div class="step-title">Handoff and close</div>
+            <div class="step-meta">
+              <div class="step-tag tag-time">30 min</div>
+              <div class="step-tag tag-client">Client signs off</div>
+            </div>
+          </div>
+          <div class="step-body">Client confirms sign-off. We deliver the final handoff document. We recommend keeping Keap active for 60 days as a reference before cancelling. Workflow rebuild service offered as an optional next step.</div>
+          <div class="step-items">
+            <div class="step-item">Final handoff document</div>
+            <div class="step-item">60 day Keap reference period</div>
+            <div class="step-item">Workflow rebuild upsell (optional)</div>
+            <div class="step-item">Support period begins</div>
+          </div>
+          <div class="step-output">
+            <div class="step-output-label">Output</div>
+            <div class="step-output-text">Migration complete. Client operating fully on GoHighLevel.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DIFFERENTIATORS -->
+<section id="why-us">
+  <div class="container">
+    <div class="section-eyebrow">What makes this different</div>
+    <h2 class="section-title">Built by someone who has<br>already hit every wall.</h2>
+    <p class="section-lead">Every limitation, every API quirk, every data format issue has been documented and solved before your project starts.</p>
+    <div class="diff-grid">
+      <div class="diff-card">
+        <div class="diff-icon">🔧</div>
+        <div class="diff-title">Custom Python toolkit</div>
+        <div class="diff-body">Eight purpose-built scripts handle extraction, cleaning, formatting, importing, and retrying. A migration that would take weeks manually runs in hours.</div>
+      </div>
+      <div class="diff-card">
+        <div class="diff-icon">🔍</div>
+        <div class="diff-title">Field ID decoding</div>
+        <div class="diff-body">No other service does this. We decode Keap's internal numeric field IDs and populate every custom field on every contact automatically.</div>
+      </div>
+      <div class="diff-card">
+        <div class="diff-icon">📊</div>
+        <div class="diff-title">Full financial history</div>
+        <div class="diff-body">We import the complete financial picture going back to the beginning of your account. Not just recent data — everything.</div>
+      </div>
+      <div class="diff-card">
+        <div class="diff-icon">🔄</div>
+        <div class="diff-title">Automatic retry logic</div>
+        <div class="diff-body">Every failed import is caught, diagnosed, fixed and retried automatically. Country codes normalized, phone numbers cleaned, emails validated.</div>
+      </div>
+      <div class="diff-card">
+        <div class="diff-icon">📋</div>
+        <div class="diff-title">Reconciliation report</div>
+        <div class="diff-body">You receive a full audit showing exactly what moved, what could not be moved, and why. No mystery gaps. No unexplained missing data.</div>
+      </div>
+      <div class="diff-card">
+        <div class="diff-icon">🛍️</div>
+        <div class="diff-title">Purchase history per contact</div>
+        <div class="diff-body">Every contact shows a comma-separated list of everything they have ever purchased. Instantly visible on the contact record in GHL.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CALCULATOR -->
+<section id="calculator" style="background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+  <div class="container">
+    <div class="section-eyebrow">Instant quote</div>
+    <h2 class="section-title" style="text-align:center">What will your migration cost?</h2>
+    <p class="section-lead" style="text-align:center;margin:0 auto 48px">Adjust the sliders to match your database and see your price instantly.</p>
+
+    <div class="calc-wrap">
+      <div class="calc-title">Migration calculator</div>
+      <div class="calc-sub">No email required. Adjust and see your estimate immediately.</div>
+
+      <div class="calc-field">
+        <div class="calc-label">Number of contacts <span id="contactsVal">10,000</span></div>
+        <input type="range" id="contacts" min="500" max="50000" step="500" value="10000" oninput="calcUpdate()">
+      </div>
+
+      <div class="calc-field">
+        <div class="calc-label">Number of custom fields <span id="fieldsVal">10</span></div>
+        <input type="range" id="fields" min="0" max="30" step="1" value="10" oninput="calcUpdate()">
+      </div>
+
+      <div class="calc-field">
+        <div class="calc-label">Years of financial history <span id="yearsVal">5 years</span></div>
+        <input type="range" id="years" min="1" max="15" step="1" value="5" oninput="calcUpdate()">
+      </div>
+
+      <div class="calc-field">
+        <div class="calc-label">Additional services needed</div>
+        <div class="calc-checks">
+          <label class="calc-check" onclick="this.classList.toggle('active');calcUpdate()">
+            <div class="calc-check-box"></div>
+            <div class="calc-check-text">PayPal to Stripe transition</div>
+          </label>
+          <label class="calc-check" onclick="this.classList.toggle('active');calcUpdate()">
+            <div class="calc-check-box"></div>
+            <div class="calc-check-text">Core automations package</div>
+          </label>
+          <label class="calc-check" onclick="this.classList.toggle('active');calcUpdate()">
+            <div class="calc-check-box"></div>
+            <div class="calc-check-text">GHL sub-account setup</div>
+          </label>
+          <label class="calc-check" onclick="this.classList.toggle('active');calcUpdate()">
+            <div class="calc-check-box"></div>
+            <div class="calc-check-text">Full automation build</div>
+          </label>
+        </div>
+      </div>
+
+      <div class="calc-result">
+        <div>
+          <div class="calc-result-label">Estimated investment</div>
+          <div class="calc-result-price" id="calcPrice">$1,997</div>
+        </div>
+        <div class="calc-result-details" id="calcDetails">
+          <strong>Standard Migration</strong><br>
+          5,001 to 15,000 contacts<br>
+          Turnaround: 5 business days<br>
+          Includes 60 day support
+        </div>
+      </div>
+      <div class="calc-cta-wrap">
+        <a href="#intake" class="btn-primary" style="display:inline-flex">Book this migration →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOP / TOOLKIT -->
+<section class="sop-section" id="sop">
+  <div class="container">
+    <div class="section-eyebrow">The toolkit</div>
+    <h2 class="section-title">Every tool documented.<br>Every script tested.</h2>
+    <p class="section-lead">The complete migration toolkit built from real-world projects. Reusable on every future Keap to GHL migration.</p>
+
+    <div class="sop-tabs">
+      <button class="sop-tab active" onclick="showTab('scripts')">Scripts</button>
+      <button class="sop-tab" onclick="showTab('limitations')">Known Limitations</button>
+      <button class="sop-tab" onclick="showTab('checklist')">Project Checklist</button>
+      <button class="sop-tab" onclick="showTab('timing')">Time Estimates</button>
+    </div>
+
+    <div class="sop-content active" id="tab-scripts">
+      <div class="script-list">
+        <div class="script-item"><div class="script-name">keap_extractor.py</div><div class="script-desc">Pulls all contacts, tags, orders, transactions, products, and custom fields from Keap REST API. Saves to /keap-export/ folder.</div><div class="script-phase ph1">Phase 1</div></div>
+        <div class="script-item"><div class="script-name">data_transformer.py</div><div class="script-desc">Cleans contacts, merges tags, removes blanks and unsubscribes, splits into 5,000-row batch files for import.</div><div class="script-phase ph1">Phase 1</div></div>
+        <div class="script-item"><div class="script-name">reconcile.py</div><div class="script-desc">Cross-references orders and transactions to produce a financial reconciliation report. Identifies mismatches before import.</div><div class="script-phase ph1">Phase 1</div></div>
+        <div class="script-item"><div class="script-name">format_products.py</div><div class="script-desc">Formats Keap products for GHL import. Sets currency, converts prices, maps SKUs. Outputs products-ghl-ready.csv.</div><div class="script-phase ph2">Phase 2</div></div>
+        <div class="script-item"><div class="script-name">import_products.py</div><div class="script-desc">Imports all products via GHL API. Handles one-time and recurring product types. Logs all results.</div><div class="script-phase ph2">Phase 2</div></div>
+        <div class="script-item"><div class="script-name">ghl_importer.py</div><div class="script-desc">Pushes cleaned contacts to GHL in batches of 100. Upserts on email to prevent duplicates. Retry logic for timeouts.</div><div class="script-phase ph2">Phase 2</div></div>
+        <div class="script-item"><div class="script-name">fix_and_retry.py</div><div class="script-desc">Fixes and retries all failed contact imports. Normalizes country codes (ISO 3166-1), cleans phone formats, validates emails.</div><div class="script-phase ph2">Phase 2</div></div>
+        <div class="script-item"><div class="script-name">format_orders.py</div><div class="script-desc">Formats orders for GHL CSV import. Splits multi-item orders into rows, cleans phone numbers, converts dates to DD/MM/YYYY.</div><div class="script-phase ph2">Phase 2</div></div>
+        <div class="script-item"><div class="script-name">format_transactions.py</div><div class="script-desc">Formats 73k+ transactions for GHL CSV import. Filters zero-amount records, normalizes phone and name fields.</div><div class="script-phase ph2">Phase 2</div></div>
+        <div class="script-item"><div class="script-name">split_transactions.py</div><div class="script-desc">Splits large transaction files into 1,000-row chunks to comply with GHL's CSV import row limit.</div><div class="script-phase ph2">Phase 2</div></div>
+        <div class="script-item"><div class="script-name">populate_custom_fields.py</div><div class="script-desc">Decodes Keap numeric field IDs and populates all 19 custom fields on each GHL contact. Handles AutoBill system mapping.</div><div class="script-phase ph3">Phase 3</div></div>
+        <div class="script-item"><div class="script-name">populate_product_names.py</div><div class="script-desc">Extracts all products each contact has purchased and writes a comma-separated list to the Product Name custom field in GHL.</div><div class="script-phase ph3">Phase 3</div></div>
+      </div>
+    </div>
+
+    <div class="sop-content" id="tab-limitations">
+      <table class="sop-table">
+        <thead><tr><th>Limitation</th><th>Platform</th><th>Impact</th><th>Our workaround</th></tr></thead>
+        <tbody>
+          <tr><td>Orders API is read-only</td><td>GHL</td><td>Cannot create orders via API</td><td>Native CSV import with custom column mapping</td></tr>
+          <tr><td>No invoice API endpoint</td><td>Keap</td><td>Invoice history not extractable</td><td>Orders and transactions cover the financial picture</td></tr>
+          <tr><td>No subscriptions endpoint</td><td>Keap</td><td>Recurring billing not directly exportable</td><td>Extracted from order records and payment plan data</td></tr>
+          <tr><td>CSV row limit of 1,000</td><td>GHL</td><td>Large transaction files rejected</td><td>split_transactions.py splits into 1,000-row chunks</td></tr>
+          <tr><td>Custom fields stored as IDs</td><td>Keap</td><td>Field values arrive blank without decoding</td><td>populate_custom_fields.py decodes all field IDs</td></tr>
+          <tr><td>Country codes must be ISO alpha-2</td><td>GHL</td><td>Contacts with full country names rejected</td><td>fix_and_retry.py normalizes using pycountry library</td></tr>
+          <tr><td>Phone numbers: digits and hyphens only</td><td>GHL</td><td>Contacts with +44 format rejected</td><td>Phone cleaning strips all non-digit non-hyphen characters</td></tr>
+          <tr><td>Refund history not importable</td><td>GHL</td><td>Refunds missing from revenue reports</td><td>Documented in client report. Keap kept active 60 days.</td></tr>
+          <tr><td>Saved card data cannot be exported</td><td>PayPal</td><td>Active subscribers must re-authorise</td><td>Individual outreach with Stripe re-auth links</td></tr>
+          <tr><td>Pipeline creation requires UI</td><td>GHL</td><td>Cannot create pipelines via API</td><td>Manual creation before import. Documented in SOPs.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sop-content" id="tab-checklist">
+      <table class="sop-table">
+        <thead><tr><th>Phase</th><th>Task</th><th>Who</th><th>Status check</th></tr></thead>
+        <tbody>
+          <tr><td>Pre-migration</td><td>Client completes intake questionnaire</td><td>Client</td><td>Intake form submitted</td></tr>
+          <tr><td>Pre-migration</td><td>Database size and tier confirmed</td><td>Alex</td><td>Invoice issued</td></tr>
+          <tr><td>Phase 0</td><td>GHL currency and timezone set</td><td>Alex</td><td>Confirm in GHL Settings</td></tr>
+          <tr><td>Phase 0</td><td>All custom fields created via API</td><td>Alex</td><td>Run <code>create_ghl_custom_fields.py</code></td></tr>
+          <tr><td>Phase 0</td><td>Client connects Stripe and PayPal</td><td>Client</td><td>Payments > Integrations shows connected</td></tr>
+          <tr><td>Phase 1</td><td>Extract all Keap data</td><td>Alex</td><td>Run <code>keap_extractor.py</code></td></tr>
+          <tr><td>Phase 1</td><td>Run reconciliation report</td><td>Alex</td><td>Run <code>reconcile.py</code></td></tr>
+          <tr><td>Phase 1</td><td>Clean and batch contacts</td><td>Alex</td><td>Run <code>data_transformer.py</code></td></tr>
+          <tr><td>Phase 1</td><td>Import contacts to GHL</td><td>Alex</td><td>Run <code>ghl_importer.py</code></td></tr>
+          <tr><td>Phase 1</td><td>Fix and retry failed imports</td><td>Alex</td><td>Run <code>fix_and_retry.py</code></td></tr>
+          <tr><td>Phase 2</td><td>Format and import products</td><td>Alex</td><td>Run <code>format_products.py</code> then <code>import_products.py</code></td></tr>
+          <tr><td>Phase 2</td><td>Format and import orders via CSV</td><td>Alex</td><td>Run <code>format_orders.py</code> then GHL UI import</td></tr>
+          <tr><td>Phase 2</td><td>Format, split and import transactions</td><td>Alex</td><td>Run <code>format_transactions.py</code> and <code>split_transactions.py</code></td></tr>
+          <tr><td>Phase 3</td><td>Populate all custom fields</td><td>Alex</td><td>Run <code>populate_custom_fields.py</code></td></tr>
+          <tr><td>Phase 3</td><td>Populate product name field</td><td>Alex</td><td>Run <code>populate_product_names.py</code></td></tr>
+          <tr><td>QA</td><td>Spot-check 20 to 30 contacts</td><td>Alex</td><td>Verify names, tags, custom fields, orders</td></tr>
+          <tr><td>QA</td><td>Verify financial totals match</td><td>Alex</td><td>Compare GHL totals to reconciliation report</td></tr>
+          <tr><td>Handoff</td><td>Generate and send progress report</td><td>Alex</td><td>HTML or Word version sent to client</td></tr>
+          <tr><td>Handoff</td><td>Client reviews and signs off</td><td>Client</td><td>Written confirmation received</td></tr>
+          <tr><td>Close</td><td>Deliver final handoff document</td><td>Alex</td><td>Document sent with walkthrough guide</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sop-content" id="tab-timing">
+      <table class="sop-table">
+        <thead><tr><th>Tier</th><th>Database</th><th>Your time</th><th>Turnaround</th><th>Hourly rate (implied)</th></tr></thead>
+        <tbody>
+          <tr><td>Starter — $997</td><td>Up to 5k contacts</td><td>6 to 8 hours</td><td>3 business days</td><td>$125 to $166/hr</td></tr>
+          <tr><td>Standard — $1,997</td><td>5k to 15k contacts</td><td>10 to 14 hours</td><td>5 business days</td><td>$143 to $200/hr</td></tr>
+          <tr><td>Advanced — $2,997</td><td>15k to 30k contacts</td><td>16 to 20 hours</td><td>7 business days</td><td>$150 to $187/hr</td></tr>
+          <tr><td>Enterprise — $4,997+</td><td>30k+ contacts</td><td>25 to 35 hours</td><td>10 business days</td><td>$143 to $200/hr</td></tr>
+        </tbody>
+      </table>
+      <div style="margin-top:24px;padding:20px 24px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);font-size:13.5px;color:var(--muted2);line-height:1.7">
+        <strong style="color:var(--white)">Note on script reuse:</strong> The first migration took 40+ hours because every script was built from scratch. Every subsequent migration runs the same scripts — reducing your actual hands-on time to 4 to 8 hours regardless of database size. The rest is automated execution time while scripts run.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INTAKE FORM -->
+<section class="form-section" id="intake">
+  <div class="container">
+    <div class="form-wrap">
+      <div class="form-left">
+        <div class="section-eyebrow">Get started</div>
+        <h2>Tell us about your Keap account</h2>
+        <p>Fill out this form and we will confirm your tier, send a quote, and schedule a kick-off within one business day.</p>
+        <div class="form-promise">
+          <div class="promise-item">Fixed price confirmed before any work starts</div>
+          <div class="promise-item">Secure credential handling — no keys sent by email</div>
+          <div class="promise-item">Full reconciliation report before and after migration</div>
+          <div class="promise-item">Keap stays active until you are fully on GHL</div>
+          <div class="promise-item">60 to 120 day support depending on tier</div>
+        </div>
+      </div>
+
+      <div class="form-left">
+        <form class="intake-form" onsubmit="submitForm(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label>First name</label>
+              <input type="text" placeholder="Jane" required>
+            </div>
+            <div class="form-group">
+              <label>Last name</label>
+              <input type="text" placeholder="Smith" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Business email</label>
+            <input type="email" placeholder="jane@yourbusiness.com" required>
+          </div>
+          <div class="form-group">
+            <label>Business name</label>
+            <input type="text" placeholder="Your company name" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Approximate contact count</label>
+              <select required>
+                <option value="">Select range</option>
+                <option>Under 1,000</option>
+                <option>1,000 to 5,000</option>
+                <option>5,001 to 15,000</option>
+                <option>15,001 to 30,000</option>
+                <option>Over 30,000</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Current payment processor</label>
+              <select required>
+                <option value="">Select one</option>
+                <option>PayPal Commerce</option>
+                <option>Stripe</option>
+                <option>Both PayPal and Stripe</option>
+                <option>Manual / other</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Active PayPal subscribers (approx.)</label>
+              <select>
+                <option>None</option>
+                <option>1 to 10</option>
+                <option>11 to 50</option>
+                <option>51 to 200</option>
+                <option>Over 200</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Financial history depth</label>
+              <select>
+                <option>Less than 1 year</option>
+                <option>1 to 3 years</option>
+                <option>3 to 7 years</option>
+                <option>Over 7 years</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Do you have active Keap campaigns or automations?</label>
+            <select>
+              <option>Yes — I need them rebuilt in GHL</option>
+              <option>Yes — but I will rebuild them myself</option>
+              <option>No active automations</option>
+              <option>Not sure</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Anything else we should know about your setup?</label>
+            <textarea placeholder="Custom billing systems, multiple Keap accounts, specific deadlines, anything unusual..."></textarea>
+          </div>
+          <div class="form-note">By submitting this form you agree to be contacted about your migration project. No spam, ever.</div>
+          <button type="submit" class="form-submit">Submit intake form →</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Migration.Pro</div>
+  <p>Keap to GoHighLevel migration service. Built by someone who has done it.</p>
+  <p style="margin-top:8px">All migrations include a reconciliation report and 30 to 120 days of support.</p>
+  <p style="margin-top:24px;font-size:12px;opacity:.4">Built with a custom Python toolkit. Tested on real databases with 20,000+ contacts and 73,000+ transactions.</p>
+</footer>
+
+<script>
+// ── CALCULATOR ──────────────────────────────────
+function calcUpdate() {
+  const contacts = parseInt(document.getElementById('contacts').value);
+  const fields = parseInt(document.getElementById('fields').value);
+  const years = parseInt(document.getElementById('years').value);
+  const checks = document.querySelectorAll('.calc-check.active');
+
+  document.getElementById('contactsVal').textContent = contacts.toLocaleString();
+  document.getElementById('fieldsVal').textContent = fields;
+  document.getElementById('yearsVal').textContent = years + (years === 1 ? ' year' : ' years');
+
+  let base = 0, tier = '', db = '', turnaround = '', support = '';
+  if (contacts <= 5000) {
+    base = 997; tier = 'Starter Migration';
+    db = 'Up to 5,000 contacts';
+    turnaround = '3 business days'; support = '30 day support';
+  } else if (contacts <= 15000) {
+    base = 1997; tier = 'Standard Migration';
+    db = '5,001 to 15,000 contacts';
+    turnaround = '5 business days'; support = '60 day support';
+  } else if (contacts <= 30000) {
+    base = 2997; tier = 'Advanced Migration';
+    db = '15,001 to 30,000 contacts';
+    turnaround = '7 business days'; support = '90 day support';
+  } else {
+    base = 4997; tier = 'Enterprise Migration';
+    db = '30,000+ contacts';
+    turnaround = '10 business days'; support = '120 day support';
+  }
+
+  // Complexity adjustments
+  if (fields > 15) base += 300;
+  if (years > 7) base += 300;
+  if (years > 10) base += 200;
+
+  // Add-ons
+  let addons = 0;
+  const addonPrices = [497, 997, 297, 1997];
+  checks.forEach((_, i) => { if (addonPrices[i]) addons += addonPrices[i]; });
+
+  const total = base + addons;
+
+  document.getElementById('calcPrice').textContent = '$' + total.toLocaleString();
+  document.getElementById('calcDetails').innerHTML =
+    '<strong>' + tier + '</strong><br>' + db + '<br>Turnaround: ' + turnaround + '<br>Includes ' + support +
+    (addons > 0 ? '<br><span style="color:var(--gold)">+ $' + addons.toLocaleString() + ' in add-ons</span>' : '');
+}
+
+// ── TABS ─────────────────────────────────────────
+function showTab(id) {
+  document.querySelectorAll('.sop-content').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.sop-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ── FORM ─────────────────────────────────────────
+function submitForm(e) {
+  e.preventDefault();
+  const btn = e.target.querySelector('.form-submit');
+  btn.textContent = '✓ Submitted — we will be in touch within one business day';
+  btn.style.background = 'var(--green)';
+  btn.disabled = true;
+}
+
+// ── INIT ─────────────────────────────────────────
+calcUpdate();
+</script>
+</body>
+</html>
